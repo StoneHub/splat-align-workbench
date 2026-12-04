@@ -55,10 +55,10 @@ The current renderer uses PlayCanvas `gsplat` components for local PLY loading, 
 Run one command:
 
 ```bash
-npm test -- src/app/overlayTrace.test.ts --reporter=default
+npm test -- src/app/overlayTrace.test.ts
 ```
 
-Keep `--reporter=default`. Under Claude Code, Codex and similar agents, Vitest switches to its agent reporter, which hides stdout from passing tests. The test drives the real `WorkbenchController` with in-memory viewers on the Experimental Stitch synthetic fixture. It needs no browser, GPU, PLY files or screenshots, and writes nothing to disk. The steps are: pick A-D, add pair E with a wrong source point, disable E, re-enable E, re-pick E's source correctly, disable C, then disable D. Each step prints:
+The trace prints for humans and agents alike: when the command names a file or a `-t` filter, `vite.config.ts` uses Vitest's default reporter, which shows stdout from passing tests. The full `npm test` run hides passing tests' output to stay short. The test drives the real `WorkbenchController` with in-memory viewers on the Experimental Stitch synthetic fixture. It needs no browser, GPU, PLY files or screenshots, and writes nothing to disk. The steps are: pick A-D, add pair E with a wrong source point, disable E, re-enable E, re-pick E's source correctly, disable C, then disable D. Each step prints:
 
 - the pairs, where `T`/`S` mean the target or source point is picked and `(off)` means disabled
 - the IDs of pairs that are both enabled and complete, next to the number of pairs the controller actually solved with
