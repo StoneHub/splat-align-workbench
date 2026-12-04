@@ -86,6 +86,7 @@ Opt-in training contribution may later send anonymized landmark pairs, derived g
 - Use browser-local file APIs for loading and export.
 - Treat large splats as a performance constraint from the first version.
 - Do not introduce server-side upload paths unless the product spec explicitly changes.
+- For a wrong overlay, first run `npm test -- src/app/overlayTrace.test.ts --reporter=default`. It separates controller-state bugs from bugs that need a real browser and GPU. See README, "Debugging an incorrect overlay".
 
 ## Build and CI environments
 
