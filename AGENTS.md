@@ -86,7 +86,8 @@ Opt-in training contribution may later send anonymized landmark pairs, derived g
 - Use browser-local file APIs for loading and export.
 - Treat large splats as a performance constraint from the first version.
 - Do not introduce server-side upload paths unless the product spec explicitly changes.
-- For a wrong overlay, first run `npm test -- src/app/overlayTrace.test.ts --reporter=default`. It separates controller-state bugs from bugs that need a real browser and GPU. See README, "Debugging an incorrect overlay".
+- For a wrong overlay, first run `npm test -- src/app/overlayTrace.test.ts`. It separates controller-state bugs from bugs that need a real browser and GPU. See README, "Debugging an incorrect overlay".
+- `npm test -- <file>` (or `-t <name>`) prints passing tests' console output, under agents too. The full `npm test` run hides it and shows only failing tests' logs. Both are set in `vite.config.ts`; do not add `--reporter=default`.
 
 ## Build and CI environments
 
