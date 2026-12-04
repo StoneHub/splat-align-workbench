@@ -30,7 +30,7 @@ const SUBCOMMANDS = new Set(['run', 'watch', 'dev', 'related']);
  * True when the command focuses on specific tests: a file filter such as
  * `npm test -- src/app/overlayTrace.test.ts`, or a name filter (`-t`).
  */
-export function hasFocusedTests(args: readonly string[]): boolean {
+function hasFocusedTests(args: readonly string[]): boolean {
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === '-t' || arg.startsWith('-t=') || arg.startsWith('--testNamePattern')) return true;
