@@ -50,6 +50,33 @@ Keep `VITE_ANALYTICS_ENDPOINT` unset in local and production environments. Issue
 
 The current renderer uses PlayCanvas `gsplat` components for local PLY loading, independent viewer navigation, overlay preview, and depth-buffer world picking. Its declarative scene contract makes replacement latest-call-wins and keeps the last committed scene visible if a new asset fails to load. The Overlay renders target/source Landmark crosses, residual vectors, selected-pair emphasis, and outlier emphasis. Viewer resize, stale picks, pending loads, and teardown are explicit lifecycle behavior.
 
+### Debugging an incorrect overlay
+
+Run one command:
+
+```bash
+npm test -- src/app/overlayTrace.test.ts --reporter=default
+```
+
+Keep `--reporter=default`. Under Claude Code, Codex and similar agents, Vitest switches to its agent reporter, which hides stdout from passing tests. The test drives the real `WorkbenchController` with in-memory viewers on the Experimental Stitch synthetic fixture. It needs no browser, GPU, PLY files or screenshots, and writes nothing to disk. The steps are: pick A-D, add pair E with a wrong source point, disable E, re-enable E, re-pick E's source correctly, disable C, then disable D. Each step prints:
+
+- the pairs, where `T`/`S` mean the target or source point is picked and `(off)` means disabled
+- the IDs of pairs that are both enabled and complete, next to the number of pairs the controller actually solved with
+- the solve result: RMSE, scale, translation and rotation, and `dKnown`, the distance from the fixture's known transform
+- the transform the overlay viewer received, with `overlay==solve`
+
+Expected checkpoint: `1 passed`. Steps 9, 11, 13 and 14 show RMSE below 1e-6, `s=1.0500 t=[0.4000,-0.2500,0.1800]` and `overlay==solve:true`. Steps 10 and 12 show RMSE of about 0.229 while E is wrong and enabled. Step 15 shows `solve: none` and `source=null`. On a failure, the trace still prints and the assertion names the first wrong step, for example `step 11 disable E: controller solved with a different pair count than the enabled+complete pairs` or `step 10 ...: overlay preview transform is stale (!= current Alignment)`.
+
+What the result tells you:
+
+- **It fails:** the bug is in controller state (pair IDs, solve inputs, the Alignment, or the transform handed to the overlay viewer), and you can reproduce and fix it without a browser.
+- **It passes, but the live app shows a wrong overlay:** the controller is correct for this flow. The bug is outside what the test covers, and you must check it in a real browser on real GPU hardware. The remaining suspects are:
+  - browser picking: whether depth-buffer picks return the world point you clicked
+  - PlayCanvas applying `sourceToTarget` to the gsplat entity (`PlayCanvasSceneStore.ts`), including matrix order and axis conventions
+  - the user's PLY data
+
+`npm test -- src/devFixtures/syntheticStitch.test.ts` checks only the solver.
+
 ## Synthetic Fixtures
 
 Use the app's `Load Synthetic Set` button when real splats make picking and navigation too noisy to debug. In Overlap mode it generates a target/source checkerboard scene with five colored tower-cap landmarks. In Experimental Stitch mode it generates adjacent road segments with seam, direction, and plane labels. These labels are virtual corresponding points, not geometric constraints.
